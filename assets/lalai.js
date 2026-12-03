@@ -8,16 +8,17 @@ window.LALAI = (function () {
       tajuk: "Portal Ibu Bapa", tema: "biru", eyebrow: "SM Arab (JAIM) Al-Asyraf", h1a: "Semua tentang sekolah", h1b: "Di satu tempat",
       ringkasan: "Pengumuman, jadual aktiviti dan urusan koperasi untuk ibu bapa. Tiada log masuk diperlukan.",
       gambar: "assets/img/senja.jpg", butang: { label: "Buat tempahan", pautan: "#/koperasi" },
+      navTambahan: [{ label: "Profil sekolah", pautan: "#/profil" }],
       pautanHero: [{ label: "Lihat pengumuman", pautan: "#/pengumuman" }, { label: "Jadual aktiviti", pautan: "#/jadual" }],
       bahagian: [
         { id: "sorotan", jenis: "sorotan", tajuk: "Sorotan", pautan: "#/pengumuman", teksPautan: "Semua berita", item: [
-          { label: "Kampus", tajuk: "Kenali kampus kami", gambar: "assets/img/kampus.jpg", pautan: "#/profil", teksPautan: "Profil sekolah" },
+          { label: "Kampus", tajuk: "Kenali kampus kami", gambar: "assets/img/kampus.jpg", pautan: "#/hubungi", teksPautan: "Lokasi & hubungi" },
           { label: "Koperasi", tajuk: "Set sekolah, ditempah dari rumah", warna: "koperasi", pautan: "#/koperasi", teksPautan: "Buat tempahan" },
           { label: "Pengumuman", tajuk: "Berita sekolah, setiap hari", gambar: "assets/img/senja.jpg", pautan: "#/pengumuman", teksPautan: "Baca pengumuman" },
           { label: "Jadual aktiviti", tajuk: "Peperiksaan dan program, tersusun", warna: "emas", pautan: "#/jadual", teksPautan: "Lihat jadual" }] },
         { id: "terokai", jenis: "kad", tajuk: "Terokai portal", subtajuk: "Ringkas untuk setiap ibu bapa", kolum: 3, item: [
-          K("KOPERASI SEKOLAH", "Tempah set sekolah dari rumah", "Pilih barang, bayar dalam talian, muat naik bukti, kemudian ambil di koperasi.", "koperasi", "#/koperasi", 2),
-          K("Jadual aktiviti", "Sebulan, sekali pandang", "", "emas", "#/jadual"),
+          Object.assign(K("KOPERASI SEKOLAH", "Tempah set sekolah dari rumah", "Pilih barang, bayar dalam talian, muat naik bukti, kemudian ambil di koperasi", "koperasi", "#/koperasi", 2), { teksPautan: "Buat tempahan", teksPautan2: "Cari invois" }),
+          Object.assign(K("Jadual aktiviti", "Sebulan, sekali pandang", "", "emas", "#/jadual"), { hiasan: "kalendar" }),
           K("Pengumuman", "Notis rasmi, terus kepada anda", "", "merah", "#/pengumuman"),
           K("Akademik", "Takwim peperiksaan & dokumen", "", "biru", "#/akademik"),
           K("Hubungi", "Setiap unit, satu nombor", "", "cyan", "#/hubungi")] },
@@ -156,7 +157,7 @@ window.LALAI = (function () {
     }
   };
   const laman = {
-    nama: "SM Arab (JAIM) Al-Asyraf", singkatan: "SA", namaPortal: "Portal Ibu Bapa", logo: "",
+    nama: "SM Arab (JAIM) Al-Asyraf", singkatan: "SA", namaPortal: "Portal Ibu Bapa", logo: "assets/img/logo.jpg",
     alamat: "[ALAMAT SEKOLAH]", telefon: "[NO. TELEFON]", emel: "[E-MEL SEKOLAH]",
     sosial: { telegram: "", facebook: "", youtube: "", tiktok: "" },
     pautan: { koperasi: "", keputusan: "" },

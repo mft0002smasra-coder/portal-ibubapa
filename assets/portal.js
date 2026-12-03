@@ -47,7 +47,7 @@
   }
   const IKON = {
     telegram: '<path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4z"></path>',
-    facebook: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>',
+    facebook: '<circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7"></path><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"></path>',
     youtube: '<rect x="2.5" y="5" width="19" height="14" rx="4"></rect><path d="M10 9.5v5l4.5-2.5z"></path>',
     tiktok: '<path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle>',
     instagram: '<rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1"></circle>'
@@ -96,8 +96,12 @@
       const a = `<a href="#/${esc(t.id)}"${aktif(t.id)}${anak.length ? ' aria-haspopup="true"' : ""}>${esc(t.label)}${anak.length ? svg('<path d="M6 9l6 6 6-6"></path>', 10) : ""}</a>`;
       return anak.length ? `<div class="sub">${a}<div class="sub-menu"><div>${anak.map((k) => `<a href="#/${esc(k.id)}"${aktif(k.id)}>${esc(k.label)}</a>`).join("")}</div></div></div>` : a;
     }).join("");
-    const sos = Object.keys(IKON).filter((k) => urlSah((lm.sosial || {})[k]) && luar(urlSah(lm.sosial[k])))
-      .map((k) => `<a href="${esc(lm.sosial[k])}" target="_blank" rel="noopener" aria-label="${k} sekolah" title="${k.charAt(0).toUpperCase() + k.slice(1)}">${svg(IKON[k])}</a>`).join("");
+    // Telegram, Facebook, YouTube dan TikTok sentiasa dipaparkan (seperti reka bentuk); Instagram hanya jika pautan diisi
+    const sos = Object.keys(IKON).filter((k) => k !== "instagram" || luar(urlSah((lm.sosial || {})[k]))).map((k) => {
+      const u = urlSah((lm.sosial || {})[k]), nm = k === "youtube" ? "YouTube" : k === "tiktok" ? "TikTok" : k.charAt(0).toUpperCase() + k.slice(1);
+      return luar(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${nm} sekolah" title="${nm}">${svg(IKON[k])}</a>`
+        : `<a href="#" data-a="tiada" aria-label="${nm} sekolah (pautan belum ditetapkan)" title="${nm}">${svg(IKON[k])}</a>`;
+    }).join("");
     let admin = "";
     try { if (localStorage.getItem("pp_admin_token")) admin = `<a class="lencana-admin" href="admin.html" title="Portal admin"><span>${svg('<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"></path>', 12)}</span>Admin</a>`; } catch (e) {}
     const logo = gambarSah(lm.logo) ? `<img src="${esc(gambarSah(lm.logo))}" alt="">` : esc(lm.singkatan || "SA");
@@ -109,15 +113,20 @@
     </div></header>`;
   }
   function navTempatan(p) {
-    const lb = (p.bahagian || []).filter((b) => b.tajuk && b.id && b.jenis !== "panggilan").slice(0, 4);
+    const lb = (p.navTambahan || []).filter((x) => x.label && urlSah(x.pautan)).map((x) => ({ tajuk: x.label, url: x.pautan }))
+      .concat((p.bahagian || []).filter((b) => b.tajuk && b.id && b.jenis !== "panggilan").map((b) => ({ tajuk: b.tajuk, url: "#" + b.id }))).slice(0, 5);
     const bt = p.butang && p.butang.label && urlSah(p.butang.pautan) ? `<a class="pil-biru" ${href(p.butang.pautan)}>${esc(p.butang.label)}</a>` : "";
     return `<div class="lnav-bar"><div class="lnav-in"><b>${esc(p.tajuk || "")}</b>
-      <nav aria-label="Dalam halaman ini">${lb.map((b) => `<a href="#${esc(b.id)}">${esc(b.tajuk)}</a>`).join("")}</nav>${bt}</div></div>`;
+      <nav aria-label="Dalam halaman ini">${lb.map((b) => `<a ${href(b.url)}>${esc(b.tajuk)}</a>`).join("")}</nav>${bt}</div></div>`;
   }
   function kaki() {
     const lm = lamanSemasa();
-    return `<footer class="kaki"><div class="in"><span>${esc(lm.nama)}${lm.alamat ? " · " + esc(lm.alamat) : ""}</span><span>${lm.telefon ? "Telefon: " + esc(lm.telefon) : ""}${lm.emel ? " · E-mel: " + esc(lm.emel) : ""}</span></div>
-      <div class="in" style="margin-top:8px"><span>${esc(lm.kaki || "")}</span><a href="admin.html" style="color:#6E6E73">Log masuk admin</a></div></footer>`;
+    const pt = (lm.menu || []).filter((m) => m.tunjuk !== false && ["jadual", "koperasi", "pengumuman"].includes(m.id));
+    return `<footer class="kaki"><div class="kaki-in"><div class="kaki-grid">
+      <div><b>Sekolah</b><span>${esc(lm.alamat || "")}</span></div>
+      <div><b>Hubungi</b>${lm.telefon ? `<span>Telefon: ${esc(lm.telefon)}</span>` : ""}${lm.emel ? `<span>E-mel: ${esc(lm.emel)}</span>` : ""}</div>
+      <div><b>Pautan</b>${(pt.length ? pt : [{ id: "jadual", label: "Jadual aktiviti" }, { id: "koperasi", label: "Koperasi" }, { id: "pengumuman", label: "Pengumuman" }]).map((m) => `<a href="#/${esc(m.id)}">${esc(m.id === "jadual" ? "Jadual aktiviti" : m.label)}</a>`).join("")}</div></div>
+      <div class="kaki-bawah"><span>${esc(lm.kaki || (lm.nama + " · " + (lm.namaPortal || "Portal Ibu Bapa")))}</span><a href="admin.html">Log masuk admin</a></div></div></footer>`;
   }
   function hero(p, id) {
     const lm = lamanSemasa(), tema = L.TEMA.includes(p.tema) ? p.tema : "biru", utama = id === "utama";
@@ -125,7 +134,12 @@
     const h1 = [p.h1a ? `<span class="grad">${esc(p.h1a)}</span>` : "", p.h1b ? (utama ? esc(p.h1b) : `<span class="grad">${esc(p.h1b)}</span>`) : ""].filter(Boolean).join("<br>");
     const pautan = (p.pautanHero || []).filter((x) => x.label && urlSah(x.pautan)).map((x) => `<a ${href(x.pautan)}>${esc(x.label)} ›</a>`).join("");
     const g = gambarSah(p.gambar);
-    return `<section class="hero tema-${tema}${utama ? " utama" : ""}">${logo}
+    if (utama) return `<section class="hero-utama tema-${tema}"><div class="hu-in"><div class="hu-teks">
+      ${p.eyebrow ? `<span class="hu-eyebrow masuk"><span>${esc(p.eyebrow)}</span></span>` : ""}
+      ${h1 ? `<h1 class="masuk2">${h1}</h1>` : ""}${p.ringkasan ? `<p class="masuk3">${esc(p.ringkasan)}</p>` : ""}
+      ${pautan ? `<div class="pautan-hero masuk3">${pautan}</div>` : ""}</div>
+      ${g ? `<div class="hu-gambar"><img class="zum" src="${esc(g)}" alt="${esc(p.altGambar || "Bangunan " + lm.nama)}"></div>` : ""}</div></section>`;
+    return `<section class="hero tema-${tema}">${logo}
       ${p.eyebrow ? `<span class="eyebrow masuk">${esc(p.eyebrow)}</span>` : ""}
       ${h1 ? `<h1 class="masuk2">${h1}</h1>` : ""}
       ${p.ringkasan ? `<p class="ringkas masuk3">${esc(p.ringkasan)}</p>` : ""}
@@ -149,11 +163,13 @@
         const w = warna(x.warna), lebar = Math.min(k, Math.max(1, +x.lebar || 1)), u = urlSah(x.pautan);
         const tag = u ? "a" : "div", besar = lebar >= 2 || k === 1;
         const g = gambarSah(x.gambar);
-        return `<${tag} class="jubin w-${w} muncul${lebar > 1 ? " l" + lebar : ""}${besar ? " besar" : ""}" ${u ? href(x.pautan) : ""}>
+        const kal = x.hiasan === "kalendar" ? `<span class="mini-kal" aria-hidden="true">${Array.from({ length: 21 }, (_, n) => `<span class="${n === 2 ? "b" : n === 8 || n === 9 ? "m" : n === 18 ? "e" : ""}"></span>`).join("")}</span>` : "";
+        const dua = w === "koperasi" && u ? `<span class="dua-btn"><span class="butang-emas">${esc(x.teksPautan || "Buka")}</span>${x.teksPautan2 ? `<span class="butang-garis">${esc(x.teksPautan2)}</span>` : ""}</span>` : "";
+        return `<${tag} class="jubin w-${w} muncul${lebar > 1 ? " l" + lebar : ""}${besar ? " besar" : ""}${kal ? " atas-glow" : ""}" ${u ? href(x.pautan) : ""}>
           ${g ? `<img src="${esc(g)}" alt="" style="width:100%;height:180px;object-fit:cover;border-radius:18px;margin-bottom:6px">` : ""}
           ${x.label ? `<span class="lbl">${esc(x.label)}</span>` : ""}${x.tajuk ? `<span class="ttl">${esc(x.tajuk)}</span>` : ""}
           ${x.isi ? `<span class="txt">${esc(x.isi)}</span>` : ""}
-          ${u ? (w === "koperasi" ? `<span class="butang-emas" style="margin-top:auto">${esc(x.teksPautan || "Buka")}</span>` : `<span class="ke">${esc(x.teksPautan || "Lihat")} ›</span>`) : ""}</${tag}>`;
+          ${kal}${dua}${u && w !== "koperasi" && !kal && x.teksPautan ? `<span class="ke">${esc(x.teksPautan)} ›</span>` : ""}</${tag}>`;
       }).join("");
       return kepalaBhg(b) + `<div class="grid k${k}">${it}</div>`;
     },
@@ -194,7 +210,7 @@
     pengumuman(b) {
       const L2 = D.pengumuman.filter((x) => !b.kategori || x.kategori === b.kategori);
       if (b.mod !== "penuh") {
-        const it = L2.slice(0, Math.max(1, +b.had || 3)).map((x) => `<a href="#/pengumuman/${encodeURIComponent(x.id)}"><span class="tkh">${tkh(x.tarikh)}</span><span class="tj">${esc(x.tajuk)}</span><span class="pil ${pilKat(x.kategori)}">${esc(x.kategori)}</span></a>`).join("");
+        const it = L2.slice(0, Math.max(1, +b.had || 3)).map((x) => `<a href="#/pengumuman/${encodeURIComponent(x.id)}"><span class="tkh">${tkh(x.tarikh)}</span><span class="tj">${esc(x.tajuk)}</span><span class="kat k-${pilKat(x.kategori) || "biru"}">${esc(x.kategori)}</span></a>`).join("");
         return kepalaBhg(b) + `<div class="umum-ringkas muncul">${it || '<div class="kosong-mesej">Tiada pengumuman buat masa ini.</div>'}</div>`;
       }
       const kats = ["Semua"].concat([...new Set(D.pengumuman.map((x) => x.kategori))]);
@@ -296,6 +312,7 @@
   const bhgDari = (el) => { const s = el.closest("[data-bhg]"); return s ? s.dataset.bhg : ""; };
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[href^='#']");
+    if (a && a.getAttribute("href") === "#") { e.preventDefault(); return; }
     if (a && !a.getAttribute("href").startsWith("#/")) {
       const t = document.getElementById(a.getAttribute("href").slice(1));
       if (t) { e.preventDefault(); t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
