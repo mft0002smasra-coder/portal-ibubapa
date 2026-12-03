@@ -143,6 +143,7 @@ a.jubin:hover,.jubin.boleh:hover{transform:scale(1.012);box-shadow:0 30px 70px -
 .gambar-besar .tindih span{font-size:17px;color:#E8E8ED;max-width:560px}
 .butang-putih{background:#F5F5F7;color:#000;border-radius:999px;padding:11px 20px;font-size:15px;font-weight:600}
 .butang-putih:hover{text-decoration:none;filter:brightness(.92)}
+.butang-putih.mati{background:rgba(255,255,255,.12);color:rgba(255,255,255,.6);cursor:not-allowed;white-space:nowrap}
 
 .panggilan{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;border-radius:28px;padding:30px 34px;background:radial-gradient(120% 120% at 0% 100%,var(--w2,rgba(41,151,255,.3)),transparent 60%),var(--kad);border:1px solid rgba(255,255,255,.1)}
 .panggilan .lbl{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--w1,#64B5FF);text-transform:uppercase}

@@ -222,7 +222,7 @@
       return kepalaBhg(Object.assign({}, b, { pautan: "", teksPautan: "" })) + `<div class="gambar-besar muncul">${g ? `<img class="zum" src="${esc(g)}" alt="${esc(b.tajuk || "")}">` : ""}<div class="tindih"><span>${esc(b.isi || "")}</span>${urlSah(b.pautan) ? `<a class="butang-putih" ${href(b.pautan)}>${esc(b.teksPautan || "Buka")}</a>` : ""}</div></div>`;
     },
     panggilan(b) {
-      return `<div class="panggilan w-${esc(warna(b.warna))} muncul"><div><span class="lbl">${esc(b.label || "")}</span><b>${esc(b.tajuk || "")}</b>${b.isi ? `<p>${esc(b.isi)}</p>` : ""}</div>${urlSah(b.pautan) ? `<a class="butang-putih" ${href(b.pautan)}>${esc(b.teksPautan || "Buka")} ›</a>` : ""}</div>`;
+      return `<div class="panggilan w-${esc(warna(b.warna))} muncul"><div><span class="lbl">${esc(b.label || "")}</span><b>${esc(b.tajuk || "")}</b>${b.isi ? `<p>${esc(b.isi)}</p>` : ""}</div>${urlSah(b.pautan) ? `<a class="butang-putih" ${href(b.pautan)}>${esc(b.teksPautan || "Buka")} ›</a>` : (b.pautan ? `<span class="butang-putih mati" aria-disabled="true" title="Pautan belum ditetapkan oleh admin">${esc(b.teksPautan || "Buka")} · akan datang</span>` : "")}</div>`;
     },
     pengumuman(b) {
       const L2 = D.pengumuman.filter((x) => !b.kategori || x.kategori === b.kategori);
