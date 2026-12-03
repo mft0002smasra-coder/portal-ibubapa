@@ -106,7 +106,8 @@
     gambar: { m: ["tajuk", "gambar", "isi", "pautan", "teksPautan"], lblM: { isi: "Kapsyen" } },
     panggilan: { m: ["label", "tajuk", "isi", "warna", "pautan", "teksPautan"] },
     pengumuman: { m: ["tajuk", "subtajuk", "mod", "had", "kategori", "pautan", "teksPautan"] },
-    kalendar: { m: ["tajuk"] }
+    kalendar: { m: ["tajuk"] },
+    semak: { m: ["label", "tajuk", "isi", "warna"] }
   };
   function medan(key, path, val, lbl) {
     const d = F[key] || [key, "text"], label = lbl || d[0], t = d[1], id = "m_" + path.replace(/\W/g, "_");
@@ -261,7 +262,9 @@
       <div class="panel" id="sosial"><h2>Pautan media sosial</h2><p class="nota">Dipaparkan sebagai ikon di bar menu atas. Biarkan kosong untuk menyembunyikan ikon.</p><div class="grid2">
         ${["telegram", "facebook", "youtube", "tiktok", "instagram"].map((k) => medan("pautan", "sosial." + k, (lm.sosial || {})[k], k.charAt(0).toUpperCase() + k.slice(1))).join("")}</div></div>
       <div class="panel"><h2>Pautan sistem lain</h2><p class="nota">Digunakan oleh butang bertanda <code>@koperasi</code> dan <code>@keputusan</code> dalam halaman.</p><div class="grid2">
-        ${medan("pautan", "pautan.koperasi", (lm.pautan || {}).koperasi, "Borang tempahan koperasi (@koperasi)")}${medan("pautan", "pautan.keputusan", (lm.pautan || {}).keputusan, "Sistem semak keputusan (@keputusan)")}</div></div>
+        ${medan("pautan", "pautan.koperasi", (lm.pautan || {}).koperasi, "Borang tempahan koperasi (@koperasi)")}${medan("pautan", "pautan.keputusan", (lm.pautan || {}).keputusan, "Sistem semak keputusan (@keputusan)")}</div>
+        <div class="grid2">${medan("pautan", "pautan.apiKeputusan", (lm.pautan || {}).apiKeputusan, "URL pelayan Markah app-smasra (untuk bahagian Semakan keputusan)")}</div>
+        <p class="nota">Bahagian <b>Semakan keputusan</b> membaca markah terus daripada app-smasra menggunakan No. KP murid. Hanya ujian yang ditanda <b>Terbit</b> dalam Tetapan Markah dipaparkan.</p></div>
       <div class="panel"><h2>Menu</h2><p class="nota">Susun, namakan dan sembunyikan menu. Item yang diletakkan "di bawah" menu lain muncul sebagai submenu.</p>
         <div class="balut" style="background:transparent;border:0"><table class="jadual"><thead><tr><th>Nama dalam menu</th><th>Halaman</th><th>Di bawah</th><th>Papar</th><th><span class="sr">Susun</span></th></tr></thead><tbody>
         ${m.map((x, i) => `<tr><td><input type="text" data-p="menu.${i}.label" value="${esc(x.label)}" aria-label="Nama menu ${i + 1}"></td>

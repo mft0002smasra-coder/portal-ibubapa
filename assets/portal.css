@@ -351,3 +351,52 @@ footer.kaki{color:#A1A1A6}
 .btn-batal{background:rgba(255,255,255,.1);color:#F5F5F7;border:0;border-radius:999px;padding:11px 20px;font:600 15px Inter,sans-serif;cursor:pointer}
 @media (max-width: 900px){.lnav-in .btn-ajk{padding:4px 10px}.gnav-in{gap:14px}}
 @media (max-width: 600px){.lnav-in{gap:10px}.lnav-in b{font-size:18px}.lnav-in .pil-biru{display:none}}
+
+/* ---------- Semakan keputusan ---------- */
+.panggilan.semak{align-items:flex-end}
+.semak-kiri{flex:1 1 300px;min-width:0}
+.semak-borang{display:flex;gap:10px;flex:1 1 340px;max-width:460px;min-width:0}
+.semak-borang .butang-putih{flex:none}
+.semak-borang input{flex:1;min-width:0;height:48px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:16px;padding:0 20px;letter-spacing:.04em}
+.semak-borang input:focus{outline:2px solid var(--w1,#64B5FF);outline-offset:2px}
+.semak-borang .butang-putih{border:0;cursor:pointer;height:48px;font:inherit;font-weight:600}
+.semak-borang .butang-putih:disabled{opacity:.6;cursor:wait}
+.hasil-semak{display:flex;flex-direction:column;gap:18px;margin-top:18px}
+.hasil-semak:empty{display:none}
+.ralat-semak{border-radius:18px;padding:16px 20px;background:rgba(255,69,58,.12);border:1px solid rgba(255,69,58,.4);color:#FFB4AE}
+.semak-murid{display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;padding:18px 24px;border-radius:22px;background:var(--kad);border:1px solid rgba(255,255,255,.08)}
+.semak-murid .lbl,.kad-keputusan .lbl{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--fg3);text-transform:uppercase}
+.semak-murid b{font-size:18px}
+.semak-murid .butang-garis{margin-left:auto;background:none;cursor:pointer;font:inherit;font-weight:600}
+.kad-keputusan{border-radius:26px;padding:24px;background:radial-gradient(120% 80% at 0% 0%,rgba(34,211,238,.14),transparent 55%),var(--kad);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:16px;min-width:0}
+.kad-keputusan header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.kad-keputusan h3{margin:2px 0;font-size:22px}
+.kad-keputusan header small{color:var(--fg2)}
+.kad-keputusan .status{border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;background:rgba(255,255,255,.1)}
+.kad-keputusan .status.lulus{background:rgba(48,209,88,.18);color:#7EE29A}
+.kad-keputusan .status.gagal{background:rgba(255,69,58,.18);color:#FF8A80}
+.statistik{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.statistik>div{background:rgba(255,255,255,.05);border-radius:16px;padding:12px 14px}
+.statistik small{display:block;color:var(--fg3);font-size:12px}
+.statistik b{font-size:22px}
+.statistik b span{font-size:14px;color:var(--fg3);font-weight:500}
+.jadual-balut{overflow-x:auto}
+.kad-keputusan table{width:100%;border-collapse:collapse;font-size:15px}
+.kad-keputusan th{text-align:left;font-size:12px;color:var(--fg3);font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.12)}
+.kad-keputusan td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.06)}
+.kad-keputusan th:not(:first-child),.kad-keputusan td:not(:first-child){text-align:center;width:90px}
+.kad-keputusan tr.gagal td{color:#FF8A80}
+.kad-keputusan .kecil{margin:0;font-size:13px;color:var(--fg2)}
+.kad-keputusan .merah{color:#FF8A80}
+.kad-keputusan blockquote{margin:0;border-left:3px solid #22D3EE;padding:8px 14px;background:rgba(34,211,238,.06);border-radius:0 12px 12px 0}
+.kad-keputusan blockquote small{display:block;color:var(--fg3);font-size:12px;margin-bottom:2px}
+@media (max-width:600px){.statistik{grid-template-columns:repeat(2,minmax(0,1fr))}.semak-borang{max-width:none;flex-basis:100%}.kad-keputusan{padding:18px}}
+@media print{
+  body.cetak-semak *{visibility:hidden}
+  body.cetak-semak .hasil-semak,body.cetak-semak .hasil-semak *{visibility:visible}
+  body.cetak-semak .hasil-semak{position:absolute;left:0;top:0;width:100%;margin:0}
+  body.cetak-semak .butang-garis{display:none}
+  body.cetak-semak{background:#fff}
+  body.cetak-semak .semak-murid,body.cetak-semak .kad-keputusan{background:#fff!important;color:#000;border:1px solid #999;break-inside:avoid}
+  body.cetak-semak .kad-keputusan *,body.cetak-semak .semak-murid *{color:#000!important;background:transparent!important}
+}

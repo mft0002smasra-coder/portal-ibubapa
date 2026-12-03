@@ -59,11 +59,11 @@ window.LALAI = (function () {
       tajuk: "Semak keputusan", tema: "teal", eyebrow: "Portal Ibu Bapa", h1a: "Semak keputusan", h1b: "Peperiksaan anak anda",
       ringkasan: "Semak keputusan peperiksaan sekolah melalui sistem markah sekolah.", butang: { label: "Akademik", pautan: "#/akademik" },
       bahagian: [
-        { id: "semak", jenis: "panggilan", label: "SEMAKAN", tajuk: "Sistem semakan keputusan", isi: "Tekan butang di sebelah untuk membuka sistem semakan keputusan sekolah. Sediakan No. Kad Pengenalan murid.", pautan: "@keputusan", teksPautan: "Buka semakan keputusan", warna: "cyan" },
+        { id: "semak", jenis: "semak", label: "SEMAKAN", tajuk: "Semak keputusan anak anda", isi: "Masukkan No. Kad Pengenalan / MyKid murid. Keputusan dibaca terus daripada sistem markah sekolah.", warna: "cyan" },
         { id: "panduan", jenis: "kad", tajuk: "Cara menyemak", subtajuk: "Tiga langkah mudah", kolum: 3, item: [
-          K("LANGKAH 1", "Masukkan maklumat anak", "No. Kad Pengenalan murid", "cyan"),
-          K("LANGKAH 2", "Pilih peperiksaan", "Pilih peperiksaan dan tahun yang ingin disemak", "cyan"),
-          K("LANGKAH 3", "Lihat dan simpan", "Lihat keputusan dan muat turun slip dalam bentuk PDF", "cyan")] },
+          K("LANGKAH 1", "Masukkan No. KP anak", "No. Kad Pengenalan / MyKid murid, tanpa sengkang", "cyan"),
+          K("LANGKAH 2", "Tekan Semak", "Semua peperiksaan yang telah diterbitkan sekolah dipaparkan", "cyan"),
+          K("LANGKAH 3", "Lihat dan simpan", "Lihat markah, gred, GPI dan kedudukan. Tekan Cetak untuk simpan PDF", "cyan")] },
         { id: "bantuan", jenis: "panggilan", label: "BANTUAN", tajuk: "Ada masalah menyemak keputusan?", isi: "Hubungi pejabat sekolah pada waktu pejabat.", pautan: "#/hubungi", teksPautan: "Hubungi pejabat" }
       ]
     },
@@ -160,7 +160,7 @@ window.LALAI = (function () {
     nama: "SM Arab (JAIM) Al-Asyraf", singkatan: "SA", namaPortal: "Portal Ibu Bapa", logo: "assets/img/logo.jpg",
     alamat: "[ALAMAT SEKOLAH]", telefon: "[NO. TELEFON]", emel: "[E-MEL SEKOLAH]",
     sosial: { telegram: "", facebook: "", youtube: "", tiktok: "" },
-    pautan: { koperasi: "", keputusan: "" },
+    pautan: { koperasi: "", keputusan: "", apiKeputusan: "https://script.google.com/macros/s/AKfycbx2MHUcmS5bGmJkPr_XNL2Sq85gpCnqL2TCkZydWVkZeEMS68PPEGCY5B7vn3Zse4P7/exec" },
     menu: [
       { id: "pengumuman", label: "Pengumuman", induk: "", tunjuk: true },
       { id: "akademik", label: "Akademik", induk: "", tunjuk: true },
@@ -188,5 +188,5 @@ window.LALAI = (function () {
   ];
   return { halaman, laman, demoUmum, demoJadual, TEMA: ["biru", "hijau", "teal", "cyan", "ungu", "indigo", "merah", "pink", "jingga", "emas"],
     WARNA: ["biru", "merah", "emas", "cyan", "hijau", "ungu", "indigo", "jingga", "koperasi"],
-    JENIS: { teks: "Teks", kad: "Kad / jubin", senarai: "Senarai baris", dokumen: "Dokumen / fail", orang: "Orang (AJK / guru)", galeri: "Galeri gambar", "garis-masa": "Garis masa / aktiviti", sorotan: "Sorotan (karusel)", gambar: "Gambar besar", panggilan: "Kotak hubungan / butang", pengumuman: "Pengumuman (automatik)", kalendar: "Kalendar jadual (automatik)" } };
+    JENIS: { teks: "Teks", kad: "Kad / jubin", senarai: "Senarai baris", dokumen: "Dokumen / fail", orang: "Orang (AJK / guru)", galeri: "Galeri gambar", "garis-masa": "Garis masa / aktiviti", sorotan: "Sorotan (karusel)", gambar: "Gambar besar", panggilan: "Kotak hubungan / butang", pengumuman: "Pengumuman (automatik)", kalendar: "Kalendar jadual (automatik)", semak: "Semakan keputusan (No. KP)" } };
 })();

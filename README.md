@@ -70,6 +70,10 @@ Seterusnya pergi ke **Pengguna admin** untuk mencipta akaun Admin PIBG atau Admi
   - `https://...` untuk laman luar.
   - `#/pibg` untuk halaman portal.
   - `#yuran` untuk bahagian dalam halaman yang sama (gunakan ID bahagian).
+- **Semakan keputusan (No. KP):** bahagian jenis *Semakan keputusan* membaca markah terus daripada modul Markah app-smasra.
+  - URL pelayan Markah diisi dalam *Tetapan laman → Pautan sistem lain* (sudah diisi secara lalai).
+  - Hanya ujian yang ditanda **Terbit** dalam *Markah → Tetapan → Ujian* dipaparkan kepada ibu bapa.
+  - Pelayan Markah perlu ada fail `MarkahCore.gs` dan tindakan `semakKeputusan` (lihat `Code-Markah.gs`).
 - **Pengumuman:** status *Draf* atau *Disiarkan*. Pengumuman yang disiarkan dengan tarikh akan datang hanya muncul pada tarikh tersebut. Pilihan *Sematkan* meletakkannya di atas.
 
 ## Nota

@@ -224,6 +224,12 @@
     panggilan(b) {
       return `<div class="panggilan w-${esc(warna(b.warna))} muncul"><div><span class="lbl">${esc(b.label || "")}</span><b>${esc(b.tajuk || "")}</b>${b.isi ? `<p>${esc(b.isi)}</p>` : ""}</div>${urlSah(b.pautan) ? `<a class="butang-putih" ${href(b.pautan)}>${esc(b.teksPautan || "Buka")} ›</a>` : (b.pautan ? `<span class="butang-putih mati" aria-disabled="true" title="Pautan belum ditetapkan oleh admin">${esc(b.teksPautan || "Buka")} · akan datang</span>` : "")}</div>`;
     },
+    semak(b) {
+      const api = urlSah(lamanSemasa().pautan.apiKeputusan || "");
+      return `<div class="panggilan semak w-${esc(warna(b.warna))} muncul"><div class="semak-kiri"><span class="lbl">${esc(b.label || "SEMAKAN")}</span><b>${esc(b.tajuk || "Semak keputusan")}</b>${b.isi ? `<p>${esc(b.isi)}</p>` : ""}</div>
+        ${api ? `<form class="semak-borang" data-f="semak" autocomplete="off"><label class="sr" for="kp-${esc(b.id || "s")}">No. Kad Pengenalan / MyKid murid</label><input id="kp-${esc(b.id || "s")}" name="kp" inputmode="numeric" maxlength="20" placeholder="No. KP murid, cth 120304011234" required><button class="butang-putih" type="submit">Semak ›</button></form>`
+        : `<span class="butang-putih mati" aria-disabled="true">Semakan · akan datang</span>`}</div><div class="hasil-semak" aria-live="polite"></div>`;
+    },
     pengumuman(b) {
       const L2 = D.pengumuman.filter((x) => !b.kategori || x.kategori === b.kategori);
       if (b.mod !== "penuh") {
@@ -349,10 +355,44 @@
     if (b.dataset.a === "umumKat") { S.umumKat = k; S.umumHad = 0; semulaBhg(bhgDari(b)); }
     if (b.dataset.a === "umumLagi") { S.umumHad = (S.umumHad || 12) + 12; semulaBhg(bhgDari(b)); }
     if (b.dataset.a === "kal") { S.kalM += +k; if (S.kalM < 0) { S.kalM = 11; S.kalY--; } if (S.kalM > 11) { S.kalM = 0; S.kalY++; } semulaBhg(bhgDari(b)); }
+    if (b.dataset.a === "cetakSemak") { document.body.classList.add("cetak-semak"); window.print(); setTimeout(() => document.body.classList.remove("cetak-semak"), 500); return; }
     if (b.dataset.a === "kalKat") { S.kalKat = k; semulaBhg(bhgDari(b)); }
   });
   function alertDemo() { const d = document.createElement("div"); d.className = "demo"; d.textContent = "Mod demo: pelayan belum disambung, log masuk tidak tersedia."; document.body.appendChild(d); setTimeout(() => d.remove(), 4000); }
+  const f2 = (x) => (x === null || x === undefined || isNaN(x) ? "–" : Number(x).toFixed(2));
+  function hasilHtml(j) {
+    const m = j.murid || {}, K = j.keputusan || [];
+    const kepala = `<div class="semak-murid"><div><span class="lbl">Murid</span><b>${esc(m.nama || "-")}</b></div><div><span class="lbl">Kelas</span><b>${esc(m.kelas || "-")}</b></div><button type="button" class="butang-garis" data-a="cetakSemak">Cetak / simpan PDF</button></div>`;
+    if (!K.length) return kepala + `<div class="kosong-mesej">Belum ada keputusan peperiksaan yang diterbitkan untuk murid ini.</div>`;
+    return kepala + K.map((u) => {
+      const st = u.lulus === null ? "–" : u.lulus ? "LULUS" : "GAGAL";
+      const sub = u.subjek.filter((r) => r.markah !== "").map((r) => `<tr class="${r.gagal ? "gagal" : ""}"><td>${esc(r.nama)}${r.kira ? "" : " <small>*</small>"}</td><td>${esc(r.markah)}</td><td>${esc(r.gred || "-")}</td></tr>`).join("");
+      return `<article class="kad-keputusan">
+        <header><div><span class="lbl">${esc(u.tahun)}</span><h3>${esc(u.nama)}</h3><small>${esc(u.kelas)}</small></div><span class="status ${u.lulus === false ? "gagal" : u.lulus ? "lulus" : ""}">${st}</span></header>
+        <div class="statistik"><div><small>GPI</small><b>${f2(u.gpi)}</b></div><div><small>Peratus</small><b>${f2(u.peratus)}%</b></div><div><small>Kedudukan kelas</small><b>${u.kedudukanKelas ? u.kedudukanKelas + "<span>/" + u.bilKelas + "</span>" : "–"}</b></div><div><small>Kedudukan tingkatan</small><b>${u.kedudukanTingkatan ? u.kedudukanTingkatan + "<span>/" + u.bilTingkatan + "</span>" : "–"}</b></div></div>
+        <div class="jadual-balut"><table><thead><tr><th>Mata pelajaran</th><th>Markah</th><th>Gred</th></tr></thead><tbody>${sub || '<tr><td colspan="3">Tiada markah.</td></tr>'}</tbody></table></div>
+        <p class="kecil">Jumlah markah: <b>${u.jumlah == null ? "–" : esc(u.jumlah)}</b> · Mata pelajaran dikira: <b>${esc(u.bil)}</b>${u.gred.length ? " · Gred: <b>" + u.gred.map((g) => g.bil + g.g).join(", ") + "</b>" : ""}${u.gagalWajib.length ? ` · <span class="merah">Gagal subjek wajib: ${esc(u.gagalWajib.join(", "))}</span>` : ""}</p>
+        ${u.subjek.some((r) => !r.kira && r.markah !== "") ? '<p class="kecil">* Tidak dikira dalam GPI.</p>' : ""}
+        ${u.ulasan ? `<blockquote><small>Ulasan guru kelas</small>${esc(u.ulasan)}</blockquote>` : ""}</article>`;
+    }).join("");
+  }
   document.addEventListener("submit", async (e) => {
+    const fs = e.target.closest("form[data-f='semak']");
+    if (fs) {
+      e.preventDefault();
+      const bhg = fs.closest(".bhg"), out = bhg.querySelector(".hasil-semak"), bt = fs.querySelector("button"), kp = fs.kp.value.replace(/[^0-9A-Za-z]/g, "");
+      if (kp.length < 6) { out.innerHTML = `<div class="ralat-semak">Masukkan No. Kad Pengenalan / MyKid murid yang sah.</div>`; return; }
+      const api = urlSah(lamanSemasa().pautan.apiKeputusan || "");
+      bt.disabled = true; bt.textContent = "Menyemak…"; out.innerHTML = `<div class="kosong-mesej">Menyemak keputusan…</div>`;
+      try {
+        const r = await fetch(api + (api.includes("?") ? "&" : "?") + new URLSearchParams({ action: "semakKeputusan", kp, _: Date.now() }), { cache: "no-store" });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.message || "Semakan gagal.");
+        out.innerHTML = hasilHtml(j);
+      } catch (x) { out.innerHTML = `<div class="ralat-semak">${esc(x.message && !/fetch|JSON|token/i.test(x.message) ? x.message : "Tiada sambungan ke sistem markah. Cuba lagi sebentar.")}</div>`; }
+      bt.disabled = false; bt.textContent = "Semak ›";
+      return;
+    }
     const f = e.target.closest("form[data-f='loginPibg']"); if (!f) return;
     e.preventDefault();
     const r = f.querySelector(".modal-ralat"), b = f.querySelector("button[type=submit]");
