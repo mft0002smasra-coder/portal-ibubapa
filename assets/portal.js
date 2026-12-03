@@ -102,8 +102,8 @@
       return luar(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${nm} sekolah" title="${nm}">${svg(IKON[k])}</a>`
         : `<a href="#" data-a="tiada" aria-label="${nm} sekolah (pautan belum ditetapkan)" title="${nm}">${svg(IKON[k])}</a>`;
     }).join("");
-    let admin = "";
-    try { if (localStorage.getItem("pp_admin_token")) admin = `<a class="lencana-admin" href="admin.html" title="Portal admin"><span>${svg('<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"></path>', 12)}</span>Admin</a>`; } catch (e) {}
+    // butang Portal Admin sentiasa dipaparkan di bar navigasi (urus kandungan)
+    const admin = `<a class="lencana-admin" href="admin.html" aria-label="Portal admin: urus kandungan" title="Portal admin: urus kandungan"><span>${svg('<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"></path>', 12)}</span>Admin${svg('<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path>', 13)}</a>`;
     const logo = gambarSah(lm.logo) ? `<img src="${esc(gambarSah(lm.logo))}" alt="">` : esc(lm.singkatan || "SA");
     return `<header class="gnav-bar kaca"><div class="gnav-in">
       <a class="logo-kecil" href="#/" aria-label="Laman utama ${esc(lm.nama)}">${logo}</a>
@@ -112,12 +112,29 @@
       <button class="menu-btn" type="button" data-a="menu" aria-label="Buka menu" aria-expanded="false" aria-controls="gnav">${svg('<path d="M4 7h16M4 12h16M4 17h16"></path>', 22)}</button>
     </div></header>`;
   }
-  function navTempatan(p) {
+  const adaSesi = () => { try { return !!localStorage.getItem("pp_admin_token"); } catch (e) { return false; } };
+  function navTempatan(p, id) {
     const lb = (p.navTambahan || []).filter((x) => x.label && urlSah(x.pautan)).map((x) => ({ tajuk: x.label, url: x.pautan }))
       .concat((p.bahagian || []).filter((b) => b.tajuk && b.id && b.jenis !== "panggilan").map((b) => ({ tajuk: b.tajuk, url: "#" + b.id }))).slice(0, 5);
     const bt = p.butang && p.butang.label && urlSah(p.butang.pautan) ? `<a class="pil-biru" ${href(p.butang.pautan)}>${esc(p.butang.label)}</a>` : "";
     return `<div class="lnav-bar"><div class="lnav-in"><b>${esc(p.tajuk || "")}</b>
-      <nav aria-label="Dalam halaman ini">${lb.map((b) => `<a ${href(b.url)}>${esc(b.tajuk)}</a>`).join("")}</nav>${bt}</div></div>`;
+      <nav aria-label="Dalam halaman ini">${lb.map((b) => `<a ${href(b.url)}>${esc(b.tajuk)}</a>`).join("")}</nav>${bt}${id === "pibg" ? butangPibg() : ""}</div></div>`;
+  }
+  const KUNCI = '<rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path>';
+  function butangPibg() {
+    return adaSesi() ? `<a class="btn-ajk" href="admin.html">${svg('<path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path>', 13)}Sunting halaman PIBG</a>`
+      : `<button type="button" class="btn-ajk" data-a="loginPibg">${svg(KUNCI, 13)}Log masuk AJK PIBG</button>`;
+  }
+  function modalPibg() {
+    return `<div class="modal" id="modalPibg"><button type="button" class="modal-lapis" data-a="tutupLogin" aria-label="Tutup"></button>
+      <form class="modal-kad" data-f="loginPibg" role="dialog" aria-modal="true" aria-labelledby="ttlPibg">
+        <span class="modal-ikon">${svg(KUNCI, 22)}</span><h2 id="ttlPibg">Log masuk AJK PIBG</h2>
+        <p>Akses ini untuk menyunting halaman PIBG. Gunakan e-mel dan kata laluan yang diberikan oleh Admin App.</p>
+        <label>E-mel<input type="email" name="emel" autocomplete="username" placeholder="nama@contoh.com" required></label>
+        <label>Kata laluan<input type="password" name="kata" autocomplete="current-password" required></label>
+        <div class="modal-ralat" role="alert" hidden></div>
+        <div class="modal-btn"><button type="submit" class="butang-putih">Log masuk</button><button type="button" class="btn-batal" data-a="tutupLogin">Batal</button></div>
+      </form></div>`;
   }
   function kaki() {
     const lm = lamanSemasa();
@@ -279,7 +296,7 @@
     if (!p) { id = "utama"; p = halaman("utama"); }
     let isi;
     if (id === "pengumuman" && r.sub) isi = kepala("pengumuman") + artikel(r.sub);
-    else isi = kepala(id) + navTempatan(p) + hero(p, id) + `<main class="isi">${(p.bahagian || []).map(bahagian).join("")}</main>`;
+    else isi = kepala(id) + navTempatan(p, id) + hero(p, id) + `<main class="isi">${(p.bahagian || []).map(bahagian).join("")}</main>`;
     const app = $("#app");
     app.innerHTML = isi + kaki() + (D.demo ? '<div class="demo">Mod demo: pelayan belum disambung (isi API dalam config.js). Kandungan contoh dipaparkan.</div>' : D.ralat ? `<div class="demo">${esc(D.ralat)}</div>` : "");
     document.title = (r.id === "utama" ? "" : (p.tajuk || "") + " · ") + (lm.namaPortal || "Portal Ibu Bapa") + " " + (lm.nama || "");
@@ -321,6 +338,11 @@
     if (a) { const g = $("#gnav"); if (g) g.classList.remove("buka"); }
     const b = e.target.closest("[data-a]"); if (!b) return;
     const k = b.dataset.k;
+    if (b.dataset.a === "loginPibg") {
+      if (!API) { alertDemo(); return; }
+      document.body.insertAdjacentHTML("beforeend", modalPibg()); const i = $("#modalPibg input"); if (i) i.focus(); return;
+    }
+    if (b.dataset.a === "tutupLogin") { const m = $("#modalPibg"); if (m) m.remove(); return; }
     if (b.dataset.a === "menu") { const g = $("#gnav"); const buka = g.classList.toggle("buka"); b.setAttribute("aria-expanded", buka); }
     if (b.dataset.a === "sorot") { S.sorot[b.dataset.b] = +k; S.sorot[b.dataset.b + "_jeda"] = true; semulaBhg(b.dataset.b); }
     if (b.dataset.a === "sorotJeda") { S.sorot[b.dataset.b + "_jeda"] = !S.sorot[b.dataset.b + "_jeda"]; semulaBhg(b.dataset.b); }
@@ -329,6 +351,21 @@
     if (b.dataset.a === "kal") { S.kalM += +k; if (S.kalM < 0) { S.kalM = 11; S.kalY--; } if (S.kalM > 11) { S.kalM = 0; S.kalY++; } semulaBhg(bhgDari(b)); }
     if (b.dataset.a === "kalKat") { S.kalKat = k; semulaBhg(bhgDari(b)); }
   });
+  function alertDemo() { const d = document.createElement("div"); d.className = "demo"; d.textContent = "Mod demo: pelayan belum disambung, log masuk tidak tersedia."; document.body.appendChild(d); setTimeout(() => d.remove(), 4000); }
+  document.addEventListener("submit", async (e) => {
+    const f = e.target.closest("form[data-f='loginPibg']"); if (!f) return;
+    e.preventDefault();
+    const r = f.querySelector(".modal-ralat"), b = f.querySelector("button[type=submit]");
+    b.disabled = true; b.textContent = "Menyemak…"; r.hidden = true;
+    try {
+      const res = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "login", emel: f.emel.value, kata: f.kata.value }) });
+      const j = await res.json();
+      if (!j.success) throw new Error(j.message || "Log masuk gagal.");
+      localStorage.setItem("pp_admin_token", j.token); localStorage.setItem("pp_admin_user", JSON.stringify(j.pengguna));
+      location.href = "admin.html";
+    } catch (x) { r.textContent = x.message || "Tiada sambungan ke pelayan."; r.hidden = false; b.disabled = false; b.textContent = "Log masuk"; }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const m = $("#modalPibg"); if (m) m.remove(); } });
   let tq = null;
   document.addEventListener("input", (e) => {
     if (e.target.dataset.i === "umumQ") { S.umumQ = e.target.value; const id = bhgDari(e.target); clearTimeout(tq); tq = setTimeout(() => semulaBhg(id), 200); }

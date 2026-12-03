@@ -331,3 +331,22 @@ footer.kaki{color:#A1A1A6}
   .grid.k3>.jubin,.grid.k3>.jubin.atas-glow,.jubin.besar{min-height:220px}
   .slaid{height:360px}
 }
+
+/* butang AJK PIBG & modal log masuk */
+.btn-ajk{flex:none;display:flex;align-items:center;gap:6px;background:transparent;color:#FDE68A;border:1px solid rgba(245,184,0,.55);border-radius:999px;padding:4px 12px;font:600 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.btn-ajk:hover{background:rgba(245,184,0,.12);text-decoration:none}
+.lencana-admin{transition:transform .2s ease,box-shadow .2s ease}.lencana-admin:hover{transform:translateY(-1px)}
+.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-lapis{position:absolute;inset:0;border:0;padding:0;background:rgba(0,0,0,.66);cursor:pointer;animation:masuk .25s ease both}
+.modal-kad{position:relative;width:100%;max-width:420px;border-radius:28px;padding:36px;background:radial-gradient(80% 60% at 100% 0%,rgba(99,102,241,.45),transparent 70%),#1E1B4B;border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:16px;animation:naik .4s cubic-bezier(.2,.7,.2,1) both}
+.modal-kad h2{font-size:26px;text-transform:none}
+.modal-kad p{margin:0;font-size:14px;line-height:1.5;color:#A1A1A6}
+.modal-ikon{width:48px;height:48px;border-radius:14px;background:rgba(245,184,0,.16);color:#F5B800;display:flex;align-items:center;justify-content:center}
+.modal-kad label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#A1A1A6}
+.modal-kad input{height:48px;border:1px solid #3B4150;border-radius:12px;padding:0 14px;font:500 15px Inter,sans-serif;color:#F5F5F7;background:#1C1F26;color-scheme:dark}
+.modal-ralat{background:rgba(255,69,58,.14);color:#FFB4AE;border-radius:12px;padding:10px 12px;font-size:14px}
+.modal-btn{display:flex;gap:10px;flex-wrap:wrap}
+.modal-btn .butang-putih{border:0;cursor:pointer}
+.btn-batal{background:rgba(255,255,255,.1);color:#F5F5F7;border:0;border-radius:999px;padding:11px 20px;font:600 15px Inter,sans-serif;cursor:pointer}
+@media (max-width: 900px){.lnav-in .btn-ajk{padding:4px 10px}.gnav-in{gap:14px}}
+@media (max-width: 600px){.lnav-in{gap:10px}.lnav-in b{font-size:18px}.lnav-in .pil-biru{display:none}}
