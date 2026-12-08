@@ -387,7 +387,8 @@ footer.kaki{color:#A1A1A6}
 .statistik>div{background:rgba(255,255,255,.05);border-radius:16px;padding:12px 14px}
 .statistik small{display:block;color:var(--fg3);font-size:12px}
 .statistik b{font-size:22px}
-.statistik b span{font-size:14px;color:var(--fg3);font-weight:500}
+.statistik em{display:block;font-style:normal;font-size:12px;color:var(--fg3);margin-top:2px}
+.statistik .gred-ringkas{font-size:18px;line-height:1.3}
 .jadual-balut{overflow-x:auto}
 .kad-keputusan table{width:100%;border-collapse:collapse;font-size:15px}
 .kad-keputusan th{text-align:left;font-size:12px;color:var(--fg3);font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.12)}

@@ -396,9 +396,9 @@
       const sub = u.subjek.filter((r) => r.markah !== "").map((r) => `<tr class="${r.gagal ? "gagal" : ""}"><td>${esc(r.nama)}${r.kira ? "" : " <small>*</small>"}</td><td>${esc(r.markah)}</td><td>${esc(r.gred || "-")}</td></tr>`).join("");
       return `<article class="kad-keputusan">
         <header><div><span class="lbl">${esc(u.tahun)}</span><h3>${esc(u.nama)}</h3><small>${esc(u.kelas)}</small></div><span class="status ${u.lulus === false ? "gagal" : u.lulus ? "lulus" : ""}">${st}</span></header>
-        <div class="statistik"><div><small>GPI</small><b>${f2(u.gpi)}</b></div><div><small>Peratus</small><b>${f2(u.peratus)}%</b></div><div><small>Kedudukan kelas</small><b>${u.kedudukanKelas ? u.kedudukanKelas + "<span>/" + u.bilKelas + "</span>" : "–"}</b></div><div><small>Kedudukan tingkatan</small><b>${u.kedudukanTingkatan ? u.kedudukanTingkatan + "<span>/" + u.bilTingkatan + "</span>" : "–"}</b></div></div>
+        <div class="statistik"><div><small>GPI</small><b>${f2(u.gpi)}</b></div><div><small>Peratus</small><b>${f2(u.peratus)}%</b></div><div><small>Jumlah markah</small><b>${u.jumlah == null ? "–" : esc(u.jumlah)}</b><em>${esc(u.bil)} mata pelajaran dikira</em></div><div><small>Gred</small><b class="gred-ringkas">${u.gred.length ? u.gred.map((g) => g.bil + g.g).join(", ") : "–"}</b></div></div>
         <div class="jadual-balut"><table><thead><tr><th>Mata pelajaran</th><th>Markah</th><th>Gred</th></tr></thead><tbody>${sub || '<tr><td colspan="3">Tiada markah.</td></tr>'}</tbody></table></div>
-        <p class="kecil">Jumlah markah: <b>${u.jumlah == null ? "–" : esc(u.jumlah)}</b> · Mata pelajaran dikira: <b>${esc(u.bil)}</b>${u.gred.length ? " · Gred: <b>" + u.gred.map((g) => g.bil + g.g).join(", ") + "</b>" : ""}${u.gagalWajib.length ? ` · <span class="merah">Gagal subjek wajib: ${esc(u.gagalWajib.join(", "))}</span>` : ""}</p>
+        ${u.gagalWajib.length ? `<p class="kecil merah">Gagal subjek wajib: ${esc(u.gagalWajib.join(", "))}</p>` : ""}
         ${u.subjek.some((r) => !r.kira && r.markah !== "") ? '<p class="kecil">* Tidak dikira dalam GPI.</p>' : ""}
         ${u.ulasan ? `<blockquote><small>Ulasan guru kelas</small>${esc(u.ulasan)}</blockquote>` : ""}</article>`;
     }).join("");
