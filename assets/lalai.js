@@ -59,10 +59,10 @@ window.LALAI = (function () {
       tajuk: "Semak keputusan", tema: "teal", eyebrow: "Portal Ibu Bapa", h1a: "Semak keputusan", h1b: "Peperiksaan anak anda",
       ringkasan: "Semak keputusan peperiksaan sekolah melalui sistem markah sekolah.", butang: { label: "Akademik", pautan: "#/akademik" },
       bahagian: [
-        { id: "semak", jenis: "semak", label: "SEMAKAN", tajuk: "Semak keputusan anak anda", isi: "Masukkan No. Kad Pengenalan / MyKid murid. Keputusan dibaca terus daripada sistem markah sekolah.", warna: "cyan" },
+        { id: "semak", jenis: "semak", label: "SEMAKAN", tajuk: "Maklumat murid", isi: "Masukkan No. Kad Pengenalan murid, pilih tahun dan peperiksaan, kemudian tekan Semak keputusan.", warna: "cyan" },
         { id: "panduan", jenis: "kad", tajuk: "Cara menyemak", subtajuk: "Tiga langkah mudah", kolum: 3, item: [
           K("LANGKAH 1", "Masukkan No. KP anak", "No. Kad Pengenalan / MyKid murid, tanpa sengkang", "cyan"),
-          K("LANGKAH 2", "Tekan Semak", "Semua peperiksaan yang telah diterbitkan sekolah dipaparkan", "cyan"),
+          K("LANGKAH 2", "Pilih peperiksaan", "Pilih tahun dan peperiksaan yang telah diterbitkan sekolah", "cyan"),
           K("LANGKAH 3", "Lihat dan simpan", "Lihat markah, gred, GPI dan kedudukan. Tekan Cetak untuk simpan PDF", "cyan")] },
         { id: "bantuan", jenis: "panggilan", label: "BANTUAN", tajuk: "Ada masalah menyemak keputusan?", isi: "Hubungi pejabat sekolah pada waktu pejabat.", pautan: "#/hubungi", teksPautan: "Hubungi pejabat" }
       ]
