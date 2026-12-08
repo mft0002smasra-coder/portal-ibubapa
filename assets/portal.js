@@ -362,7 +362,8 @@
     if (b.dataset.a === "umumKat") { S.umumKat = k; S.umumHad = 0; semulaBhg(bhgDari(b)); }
     if (b.dataset.a === "umumLagi") { S.umumHad = (S.umumHad || 12) + 12; semulaBhg(bhgDari(b)); }
     if (b.dataset.a === "kal") { S.kalM += +k; if (S.kalM < 0) { S.kalM = 11; S.kalY--; } if (S.kalM > 11) { S.kalM = 0; S.kalY++; } semulaBhg(bhgDari(b)); }
-    if (b.dataset.a === "cetakSemak") { document.body.classList.add("cetak-semak"); window.print(); setTimeout(() => document.body.classList.remove("cetak-semak"), 500); return; }
+    if (b.dataset.a === "cetakSemak") { cetakSlip(); return; }
+    if (b.dataset.a === "pdfSemak") { simpanPdf(b); return; }
     if (b.dataset.a === "kalKat") { S.kalKat = k; semulaBhg(bhgDari(b)); }
   });
   function alertDemo() { const d = document.createElement("div"); d.className = "demo"; d.textContent = "Mod demo: pelayan belum disambung, log masuk tidak tersedia."; document.body.appendChild(d); setTimeout(() => d.remove(), 4000); }
@@ -386,10 +387,58 @@
     });
   }
   document.addEventListener("change", (e) => { if (e.target.name === "tahun" && e.target.form && e.target.form.dataset.f === "semak") isiTahun(e.target.form); });
+  /* ---- Slip: cetak & PDF ---- */
+  function slipHtml(j) {
+    const L = lamanSemasa(), m = j.murid || {}, t = new Date().toLocaleString("ms-MY", { dateStyle: "long", timeStyle: "short" });
+    const muka = (u) => `<section class="hal"><header><img src="${esc(new URL(L.logo || "assets/img/logo.jpg", location.href).href)}" alt="" onerror="this.remove()"><div><b>${esc(L.nama || "")}</b><span>${esc(L.alamat || "")}</span></div></header>
+      <h1>SLIP KEPUTUSAN PEPERIKSAAN</h1><h2>${esc(u.nama)} ${esc(u.tahun)}</h2>
+      <table class="id"><tr><th>Nama</th><td>${esc(m.nama || "-")}</td></tr><tr><th>Kelas</th><td>${esc(u.kelas)}</td></tr></table>
+      <table class="mp"><thead><tr><th>Bil</th><th>Mata pelajaran</th><th>Markah</th><th>Gred</th></tr></thead><tbody>${u.subjek.filter((r) => r.markah !== "").map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.nama)}${r.kira ? "" : " *"}</td><td>${esc(r.markah)}</td><td>${esc(r.gred || "-")}</td></tr>`).join("")}</tbody></table>
+      <table class="rk"><tr><th>Jumlah markah</th><th>Mata pelajaran dikira</th><th>Peratus</th><th>GPI</th><th>Gred</th><th>Keputusan</th></tr><tr><td>${u.jumlah == null ? "–" : esc(u.jumlah)}</td><td>${esc(u.bil)}</td><td>${f2(u.peratus)}%</td><td>${f2(u.gpi)}</td><td>${u.gred.map((g) => g.bil + g.g).join(", ") || "–"}</td><td>${u.lulus === null ? "–" : u.lulus ? "LULUS" : "GAGAL"}</td></tr></table>
+      ${u.subjek.some((r) => !r.kira && r.markah !== "") ? "<p class='n'>* Tidak dikira dalam GPI.</p>" : ""}${u.gagalWajib.length ? `<p class="n">Gagal subjek wajib: ${esc(u.gagalWajib.join(", "))}</p>` : ""}
+      ${u.ulasan ? `<div class="ul"><b>Ulasan guru kelas</b><p>${esc(u.ulasan)}</p></div>` : ""}
+      <footer>Dijana daripada Portal Ibu Bapa pada ${esc(t)}. Slip ini dijana oleh komputer dan tidak memerlukan tandatangan.</footer></section>`;
+    return `<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Keputusan ${esc(m.nama || "")}</title><style>
+      @page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;font:12px/1.45 Arial,Helvetica,sans-serif;color:#111;background:#fff}
+      .hal{width:182mm;max-width:100%;margin:0 auto;padding:6mm 0;page-break-after:always}.hal:last-child{page-break-after:auto}
+      header{display:flex;gap:12px;align-items:center;border-bottom:2px solid #1E3A8A;padding-bottom:8px}header img{width:54px;height:54px;object-fit:contain}header b{display:block;font-size:15px}header span{color:#444;font-size:11px}
+      h1{font-size:15px;text-align:center;margin:14px 0 2px;letter-spacing:.04em}h2{font-size:13px;text-align:center;margin:0 0 12px;font-weight:normal;text-transform:uppercase}
+      table{width:100%;border-collapse:collapse;margin-bottom:10px}th,td{border:1px solid #999;padding:5px 8px;text-align:left}th{background:#EEF2FA}
+      .id th{width:90px}.mp td:nth-child(1),.mp td:nth-child(3),.mp td:nth-child(4),.mp th:nth-child(1),.mp th:nth-child(3),.mp th:nth-child(4){text-align:center;width:70px}
+      .rk th,.rk td{text-align:center;font-size:11px}.rk td{font-weight:bold;font-size:13px}
+      .n{margin:2px 0;font-size:11px}.ul{border:1px solid #999;padding:6px 10px;margin-top:8px}.ul p{margin:4px 0 0}
+      footer{margin-top:18px;font-size:10px;color:#555;border-top:1px solid #ccc;padding-top:6px}
+      @media screen{body{background:#e5e7eb}.hal{background:#fff;margin:12px auto;padding:14mm;box-shadow:0 2px 10px rgba(0,0,0,.15)}}
+    </style></head><body>${(j.keputusan || []).map(muka).join("")}</body></html>`;
+  }
+  function cetakSlip() {
+    if (!S.slip) return;
+    const ifr = document.createElement("iframe");
+    ifr.setAttribute("aria-hidden", "true"); ifr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+    document.body.appendChild(ifr);
+    const d = ifr.contentDocument; d.open(); d.write(slipHtml(S.slip)); d.close();
+    const go = () => { try { ifr.contentWindow.focus(); ifr.contentWindow.print(); } catch (x) { window.print(); } setTimeout(() => ifr.remove(), 60000); };
+    const im = d.images[0]; if (im && !im.complete) { im.onload = im.onerror = go; setTimeout(go, 2500); } else setTimeout(go, 100);
+  }
+  const muatSkrip = (src) => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const x = document.createElement("script"); x.src = src; x.onload = ok; x.onerror = no; document.head.appendChild(x); });
+  async function simpanPdf(btn) {
+    if (!S.slip) return;
+    const asal = btn.innerHTML; btn.disabled = true; btn.textContent = "Menjana PDF…";
+    try {
+      await muatSkrip("assets/lib/html2pdf.bundle.min.js");
+      const box = document.createElement("div"); box.style.cssText = "width:680px;background:#fff;color:#111;padding:0 2px";
+      const doc = new DOMParser().parseFromString(slipHtml(S.slip), "text/html");
+      box.innerHTML = `<style>${doc.querySelector("style").textContent.split("@media screen")[0].replace("@page{size:A4;margin:14mm}", "")}</style>` + doc.body.innerHTML;
+      box.querySelectorAll(".hal").forEach((h) => { h.style.width = "100%"; h.style.padding = "0 4px"; });
+      const m = S.slip.murid || {}, nama = ("Keputusan " + (m.nama || "murid") + (S.slip.keputusan.length === 1 ? " " + S.slip.keputusan[0].nama + " " + S.slip.keputusan[0].tahun : "")).replace(/[^\w\- ]+/g, "").replace(/\s+/g, "-");
+      await html2pdf().set({ margin: [12, 12, 12, 12], filename: nama + ".pdf", image: { type: "jpeg", quality: 0.95 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollX: 0, scrollY: 0 }, jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }, pagebreak: { mode: ["css"], after: ".hal" } }).from(box).save();
+    } catch (x) { cetakSlip(); }
+    btn.disabled = false; btn.innerHTML = asal;
+  }
   const f2 = (x) => (x === null || x === undefined || isNaN(x) ? "–" : Number(x).toFixed(2));
   function hasilHtml(j, tiada) {
     const m = j.murid || {}, K = j.keputusan || [];
-    const kepala = `<div class="semak-murid"><div><span class="lbl">Murid</span><b>${esc(m.nama || "-")}</b></div><div><span class="lbl">Kelas</span><b>${esc(m.kelas || "-")}</b></div><button type="button" class="butang-garis" data-a="cetakSemak">Cetak / simpan PDF</button></div>`;
+    const kepala = `<div class="semak-murid"><div><span class="lbl">Murid</span><b>${esc(m.nama || "-")}</b></div><div><span class="lbl">Kelas</span><b>${esc(m.kelas || "-")}</b></div>${K.length ? `<div class="slip-aksi"><button type="button" class="butang-garis" data-a="cetakSemak"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Cetak</button><button type="button" class="butang-garis utama" data-a="pdfSemak"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Simpan PDF</button></div>` : ""}</div>`;
     if (!K.length) return kepala + `<div class="kosong-mesej">${esc(tiada || "Tiada keputusan untuk murid ini.")}</div>`;
     return kepala + K.map((u) => {
       const st = u.lulus === null ? "–" : u.lulus ? "LULUS" : "GAGAL";
@@ -415,7 +464,7 @@
         const j = await (await fetch(apiSemak({ action: "semakKeputusan", kp, ujian: uj }), { cache: "no-store" })).json();
         if (!j.ok) throw new Error(j.message || "Semakan gagal.");
         if (!uj) j.keputusan = (j.keputusan || []).filter((u) => String(u.tahun) === th);
-        out.innerHTML = hasilHtml(j, uj ? "Tiada markah direkodkan untuk murid ini bagi peperiksaan yang dipilih." : "Tiada markah direkodkan untuk murid ini bagi tahun " + th + ".");
+        S.slip = j; out.innerHTML = hasilHtml(j, uj ? "Tiada markah direkodkan untuk murid ini bagi peperiksaan yang dipilih." : "Tiada markah direkodkan untuk murid ini bagi tahun " + th + ".");
         out.scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (x) { out.innerHTML = `<div class="ralat-semak">${esc(x.message && !/fetch|JSON|token/i.test(x.message) ? x.message : "Tiada sambungan ke sistem markah. Cuba lagi sebentar.")}</div>`; }
       bt.disabled = false; bt.textContent = "Semak keputusan";
